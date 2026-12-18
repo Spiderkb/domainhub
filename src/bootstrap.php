@@ -11,6 +11,10 @@ spl_autoload_register(function (string $class): void {
 
 require BASE_PATH . '/src/helpers.php';
 
+// napake vedno beleži v storage/error.log (lažje iskanje na deljenem gostovanju)
+ini_set('log_errors', '1');
+if (is_writable(BASE_PATH . '/storage')) ini_set('error_log', BASE_PATH . '/storage/error.log');
+
 $configFile = BASE_PATH . '/config.php';
 if (!is_file($configFile)) {
     if (PHP_SAPI === 'cli') { fwrite(STDERR, "Manjka config.php. Zaženite: php bin/install.php ali odprite /install v brskalniku\n"); exit(1); }
@@ -21,8 +25,22 @@ if (!is_file($configFile)) {
     return;
 }
 define('APP_INSTALLED', true);
-App\Core\Config::load(require $configFile);
-date_default_timezone_set(config('timezone', 'UTC'));
+$config = (static function (string $f) {
+    try { return require $f; } catch (\Throwable $e) { error_log('config.php: ' . $e->getMessage()); return null; }
+})($configFile);
+$problem = match (true) {
+    !is_array($config) => 'Datoteka config.php ni veljavna (ne vrne nastavitev).',
+    empty($config['db']['driver']) => 'V config.php manjkajo nastavitve baze (db).',
+    !is_string($config['app_key'] ?? null) || strlen((string)base64_decode($config['app_key'], true)) !== 32 => 'V config.php manjka ali je neveljaven app_key.',
+    default => null,
+};
+if ($problem) {
+    if (PHP_SAPI === 'cli') { fwrite(STDERR, "$problem\n"); exit(1); }
+    define('CONFIG_ERROR', $problem);
+    $config = ['app_name' => 'DomainHub', 'debug' => false];
+}
+App\Core\Config::load($config);
+date_default_timezone_set(in_array($config['timezone'] ?? '', timezone_identifiers_list(), true) ? $config['timezone'] : 'UTC');
 
 if (config('debug')) { ini_set('display_errors', '1'); error_reporting(E_ALL); }
 else { ini_set('display_errors', '0'); }

@@ -21,6 +21,13 @@ if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_U
 Session::start();
 $r = new Router();
 
+// config.php obstaja, a je neveljaven → prijazna stran z navodili namesto napake 500
+if (defined('CONFIG_ERROR')) {
+    http_response_code(500);
+    echo view('errors-setup', ['problem' => CONFIG_ERROR, 'detail' => null], null);
+    return;
+}
+
 // --- spletna namestitev (samo dokler config.php ne obstaja) ---
 if (!APP_INSTALLED) {
     $r->get('/install', [App\Controllers\InstallController::class, 'show']);
@@ -109,6 +116,11 @@ foreach (['admin' => $a, 'client' => $c] as $area => $mw) {
 
 try {
     $r->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
+} catch (PDOException $e) {
+    // povezava z bazo ali manjkajoče tabele – najpogosteje napačni podatki v config.php ali nedokončana namestitev
+    error_log((string)$e);
+    http_response_code(500);
+    echo view('errors-setup', ['problem' => 'Povezava z bazo podatkov ni uspela ali baza ni pravilno nameščena.', 'detail' => config('debug') ? $e->getMessage() : null], null);
 } catch (Throwable $e) {
     error_log((string)$e);
     http_response_code(500);

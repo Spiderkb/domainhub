@@ -85,7 +85,7 @@ final class Installer
     {
         $php = "<?php\n// Ustvaril namestitveni čarovnik " . date('Y-m-d H:i') . ". Ne delite te datoteke – vsebuje šifrirni ključ.\nreturn " . var_export($config, true) . ";\n";
         $php = str_replace("'" . BASE_PATH . "/storage/database.sqlite'", "__DIR__ . '/storage/database.sqlite'", $php);
-        if (file_put_contents(self::configPath(), $php, LOCK_EX) === false) throw new \RuntimeException('Ne morem zapisati config.php');
+        if (@file_put_contents(self::configPath(), $php, LOCK_EX) === false) throw new \RuntimeException('Ne morem zapisati config.php – preverite, da je korenska mapa zapisljiva.');
         @chmod(self::configPath(), 0640);
     }
 
@@ -113,11 +113,15 @@ final class Installer
     }
 
     /** Ustvari administratorja (če ga še ni), registrarje in privzete nastavitve. Vrne true, če je bil admin ustvarjen. */
-    public static function seed(array $admin, bool $demo): bool
+    public static function seed(array $admin, bool $demo, bool $upsertAdmin = false): bool
     {
         $now = date('Y-m-d H:i:s');
         $created = false;
-        if (!DB::value("SELECT COUNT(*) FROM users WHERE role = 'admin'")) {
+        $existing = $upsertAdmin ? DB::one('SELECT id FROM users WHERE email = ?', [mb_strtolower($admin['email'])]) : null;
+        if ($existing) {
+            // ponovna namestitev na obstoječo bazo: posodobi račun z istim e-naslovom (novo geslo, vloga admin)
+            DB::update('users', ['role' => 'admin', 'status' => 'active', 'password' => hash_password($admin['password']), 'first_name' => $admin['first_name'] ?: 'Glavni', 'last_name' => $admin['last_name'] ?: 'Administrator'], 'id = ?', [$existing['id']]);
+        } elseif ($upsertAdmin || !DB::value("SELECT COUNT(*) FROM users WHERE role = 'admin'")) {
             DB::insert('users', [
                 'role' => 'admin', 'first_name' => $admin['first_name'] ?: 'Glavni', 'last_name' => $admin['last_name'] ?: 'Administrator',
                 'email' => mb_strtolower($admin['email']), 'password' => hash_password($admin['password']), 'country' => 'SI', 'created_at' => $now,
@@ -165,15 +169,11 @@ final class Installer
     /** Celotna namestitev: config → shema → podatki. Ob napaki odstrani delni config.php. */
     public static function install(array $config, array $admin, bool $demo): void
     {
+        // config.php se zapiše šele po uspešni pripravi baze – neuspela namestitev ne pusti napol nastavljene aplikacije
+        Config::load($config);
+        date_default_timezone_set($config['timezone']);
+        self::migrate();
+        self::seed($admin, $demo, true);
         self::writeConfig($config);
-        try {
-            Config::load(require self::configPath());
-            date_default_timezone_set($config['timezone']);
-            self::migrate();
-            self::seed($admin, $demo);
-        } catch (\Throwable $e) {
-            @unlink(self::configPath());
-            throw $e;
-        }
     }
 }

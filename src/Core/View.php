@@ -16,8 +16,14 @@ final class View
         $file = BASE_PATH . '/views/' . $template . '.php';
         if (!is_file($file)) throw new \RuntimeException("Pogled ne obstaja: $template");
         extract($data, EXTR_SKIP);
+        $level = ob_get_level();
         ob_start();
-        require $file;
+        try {
+            require $file;
+        } catch (\Throwable $e) {
+            while (ob_get_level() > $level) ob_end_clean(); // ne izpiši napol izrisane strani
+            throw $e;
+        }
         return (string)ob_get_clean();
     }
 }
