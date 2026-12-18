@@ -89,11 +89,27 @@ final class Installer
         @chmod(self::configPath(), 0640);
     }
 
+    /**
+     * Ustvari manjkajoče tabele in indekse. Idempotentno – varno za ponovni zagon in nadgradnje.
+     * MySQL/MariaDB ne podpira "CREATE INDEX IF NOT EXISTS", zato obstoj indeksa preverimo ročno.
+     */
     public static function migrate(): void
     {
-        $pk = DB::driver() === 'mysql' ? 'INTEGER PRIMARY KEY AUTO_INCREMENT' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        $mysql = DB::driver() === 'mysql';
+        $pk = $mysql ? 'INTEGER PRIMARY KEY AUTO_INCREMENT' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
         $sql = str_replace('{PK}', $pk, (string)file_get_contents(BASE_PATH . '/database/schema.sql'));
-        foreach (array_filter(array_map('trim', explode(';', (string)preg_replace('/^--.*$/m', '', $sql)))) as $stmt) DB::pdo()->exec($stmt);
+        foreach (array_filter(array_map('trim', explode(';', (string)preg_replace('/^--.*$/m', '', $sql)))) as $stmt) {
+            if (preg_match('/^CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS\s+(\w+)\s+ON\s+(\w+)\s*(\(.+\))$/is', $stmt, $m)) {
+                if ($mysql) {
+                    $exists = DB::value('SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?', [$m[2], $m[1]]);
+                    if (!$exists) DB::pdo()->exec("CREATE INDEX {$m[1]} ON {$m[2]} {$m[3]}");
+                    continue;
+                }
+            } elseif ($mysql && preg_match('/^CREATE\s+TABLE/i', $stmt)) {
+                $stmt .= ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+            }
+            DB::pdo()->exec($stmt);
+        }
     }
 
     /** Ustvari administratorja (če ga še ni), registrarje in privzete nastavitve. Vrne true, če je bil admin ustvarjen. */
