@@ -32,12 +32,40 @@ final class Http
         $resp = curl_exec($ch);
         if ($resp === false) {
             $err = curl_error($ch);
+            $errno = curl_errno($ch);
             curl_close($ch);
-            throw new \App\Registrars\RegistrarException("Napaka povezave: $err");
+            throw new \App\Registrars\RegistrarException(self::explain($url, $errno, $err));
         }
         $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         curl_close($ch);
         return new HttpResponse($status, (string)$resp);
+    }
+
+    /** Razumljivo sporočilo za pogoste omrežne napake (s predlogom rešitve). */
+    private static function explain(string $url, int $errno, string $err): string
+    {
+        $host = (string)parse_url($url, PHP_URL_HOST);
+        $port = parse_url($url, PHP_URL_PORT) ?: (str_starts_with($url, 'https') ? 443 : 80);
+        $msg = "Napaka povezave z $host:$port: $err.";
+        return match ($errno) {
+            CURLE_COULDNT_CONNECT, CURLE_OPERATION_TIMEDOUT, CURLE_RECV_ERROR, CURLE_GOT_NOTHING => $msg . " Najpogostejša vzroka: (1) požarni zid gostovanja blokira odhodna vrata $port – prosite ponudnika gostovanja, da odpre odhodni TCP promet na $host:$port; (2) javni IP strežnika ni na seznamu dovoljenih IP-jev v nastavitvah API pri ponudniku.",
+            CURLE_COULDNT_RESOLVE_HOST => $msg . ' Strežnik ne more razrešiti imena gostitelja – preverite DNS na gostovanju.',
+            CURLE_SSL_CONNECT_ERROR, CURLE_PEER_FAILED_VERIFICATION, CURLE_SSL_CACERT_BADFILE => $msg . ' Težava s TLS/SSL – posodobite paket CA certifikatov (ca-certificates) na strežniku.',
+            default => $msg,
+        };
+    }
+
+    /** Javni (odhodni) IP strežnika – za vpis na sezname dovoljenih IP-jev pri registrarjih. */
+    public static function publicIp(): ?string
+    {
+        foreach (['https://api.ipify.org', 'https://icanhazip.com'] as $u) {
+            $ch = curl_init($u);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5, CURLOPT_CONNECTTIMEOUT => 3]);
+            $ip = trim((string)curl_exec($ch));
+            curl_close($ch);
+            if (filter_var($ip, FILTER_VALIDATE_IP)) return $ip;
+        }
+        return null;
     }
 
     public static function json(string $method, string $url, array $headers = [], ?array $payload = null, array $query = []): HttpResponse

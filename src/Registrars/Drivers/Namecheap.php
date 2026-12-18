@@ -16,6 +16,7 @@ final class Namecheap extends AbstractRegistrar
             'website' => 'https://www.namecheap.com',
             'color' => '#de3723',
             'description' => 'Priljubljen registrar z XML API. Zahteva IP na beli listi.',
+            'notes' => 'API vklopite v Profile → Tools → Namecheap API Access in dodajte javni IP strežnika na seznam dovoljenih. Sandbox ima ločen račun (sandbox.namecheap.com).',
             'fields' => [
                 ['key' => 'api_user', 'label' => 'API uporabnik', 'type' => 'text'],
                 ['key' => 'api_key', 'label' => 'API ključ', 'type' => 'password'],

@@ -15,7 +15,8 @@ final class OpenSrs extends AbstractRegistrar
             'name' => 'OpenSRS',
             'website' => 'https://opensrs.com',
             'color' => '#0b5fff',
-            'description' => 'Tucows reseller platforma (XCP XML API).',
+            'description' => 'Tucows reseller platforma (XCP XML API, vrata 55443).',
+            'notes' => 'API sprejema le klice z dovoljenih IP-jev: v nadzorni plošči OpenSRS (RCP) → Account settings → API settings → IP access rules dodajte javni IP strežnika. Testno okolje (horizon.opensrs.net) ima ločen račun, ključ in seznam IP-jev. Gostovanje mora dovoliti odhodni promet na vrata 55443.',
             'fields' => [
                 ['key' => 'username', 'label' => 'Reseller uporabniško ime', 'type' => 'text'],
                 ['key' => 'api_key', 'label' => 'Private API key', 'type' => 'password'],

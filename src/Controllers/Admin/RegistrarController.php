@@ -64,8 +64,10 @@ final class RegistrarController extends Controller
             DB::update('registrars', ['last_test_ok' => 1, 'last_test_at' => date('Y-m-d H:i:s'), 'last_test_message' => $msg], 'id = ?', [$r['id']]);
             $this->ok($msg);
         } catch (\Throwable $e) {
-            DB::update('registrars', ['last_test_ok' => 0, 'last_test_at' => date('Y-m-d H:i:s'), 'last_test_message' => mb_substr($e->getMessage(), 0, 500)], 'id = ?', [$r['id']]);
-            $this->fail('Test povezave ni uspel: ' . $e->getMessage());
+            $msg = $e->getMessage();
+            if (str_starts_with($msg, 'Napaka povezave') && ($ip = \App\Core\Http::publicIp())) $msg .= " Javni IP tega strežnika: $ip";
+            DB::update('registrars', ['last_test_ok' => 0, 'last_test_at' => date('Y-m-d H:i:s'), 'last_test_message' => mb_substr($msg, 0, 500)], 'id = ?', [$r['id']]);
+            $this->fail('Test povezave ni uspel: ' . $msg);
         }
     }
 

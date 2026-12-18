@@ -6,6 +6,7 @@
       <div class="flex items-center gap-3"><?= registrar_logo($meta['name'], $meta['color']) ?><div><h2 class="font-semibold"><?= e($meta['name']) ?></h2><a href="<?= e($meta['website']) ?>" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-brand-600"><?= e($meta['website']) ?></a></div></div>
     </div>
     <div class="space-y-5 p-5">
+      <?php if (!empty($meta['notes'])): ?><div class="flex gap-3 rounded-xl bg-sky-50 p-4 text-sm text-sky-800 dark:bg-sky-500/10 dark:text-sky-300"><?= icon('alert', 'h-4 w-4 mt-0.5 shrink-0') ?><span><?= e($meta['notes']) ?></span></div><?php endif; ?>
       <div><label class="label">Prikazno ime</label><input class="input" name="label" value="<?= e($registrar['label']) ?>"></div>
       <?php foreach ($meta['fields'] as $f): $has = !empty($creds[$f['key']]); ?>
         <div>
