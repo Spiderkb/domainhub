@@ -58,6 +58,7 @@ $r->get('/admin/registrars', [Admin\RegistrarController::class, 'index'], $a);
 $r->get('/admin/registrars/{id}', [Admin\RegistrarController::class, 'edit'], $a);
 $r->post('/admin/registrars/{id}', [Admin\RegistrarController::class, 'update'], $a);
 $r->post('/admin/registrars/{id}/test', [Admin\RegistrarController::class, 'test'], $a);
+$r->post('/admin/registrars/{id}/diagnose', [Admin\RegistrarController::class, 'diagnose'], $a);
 $r->post('/admin/registrars/{id}/import', [Admin\RegistrarController::class, 'import'], $a);
 $r->get('/admin/clients', [Admin\ClientController::class, 'index'], $a);
 $r->get('/admin/clients/new', [Admin\ClientController::class, 'create'], $a);

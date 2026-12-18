@@ -47,6 +47,7 @@
         </div>
       <?php else: ?><p class="mt-2 text-sm text-slate-500">Povezava še ni bila preizkušena.</p><?php endif; ?>
       <form method="post" action="/admin/registrars/<?= $registrar['id'] ?>/test" class="mt-4"><?= csrf_field() ?><button class="btn-secondary w-full"><?= icon('zap', 'h-4 w-4') ?>Preizkusi povezavo</button></form>
+      <form method="post" action="/admin/registrars/<?= $registrar['id'] ?>/diagnose" class="mt-2" x-data="{ busy: false }" @submit="busy = true"><?= csrf_field() ?><button class="btn-ghost w-full text-xs" :disabled="busy"><?= icon('activity', 'h-4 w-4') ?><span x-text="busy ? 'Izvajam diagnostiko (do 1 min)…' : 'Podrobna diagnostika povezave'"></span></button></form>
     </div>
     <?php if (in_array('sync', $meta['capabilities'], true)): ?>
     <div class="card p-5">

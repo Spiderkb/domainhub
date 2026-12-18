@@ -78,4 +78,13 @@ final class RegistrarController extends Controller
         catch (\Throwable $e) { $this->fail('Uvoz ni uspel: ' . $e->getMessage()); }
         $this->ok("Uvoz končan: $new novih, $upd posodobljenih domen.");
     }
+
+    public function diagnose(string $id): string
+    {
+        $r = $this->find($id);
+        @set_time_limit(90);
+        $steps = \App\Services\Diagnostics::run($r);
+        \App\Core\Activity::log('registrar.diagnose', "Diagnostika povezave: {$r['label']}");
+        return view('admin/registrar-diagnose', ['title' => 'Diagnostika – ' . $r['label'], 'registrar' => $r, 'meta' => RegistrarFactory::meta($r['driver']), 'steps' => $steps]);
+    }
 }
