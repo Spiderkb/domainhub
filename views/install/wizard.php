@@ -1,3 +1,18 @@
+<!-- diagnostika okolja: deluje brez Tailwind/Alpine, zato je oblikovana z vgrajenimi slogi -->
+<div id="env-warning" style="display:none;margin-bottom:16px;padding:16px;border-radius:12px;background:#fff1f2;color:#9f1239;font:14px/1.5 system-ui,sans-serif;border:1px solid #fecdd3"></div>
+<script>
+  window.addEventListener('load', async () => {
+    const box = document.getElementById('env-warning'), msgs = [];
+    if (!window.Alpine) msgs.push('<b>Datoteke vmesnika (CSS/JS) se ne naložijo.</b> Document root nastavite na mapo <code>public/</code> ali omogočite <code>mod_rewrite</code> (priložen <code>.htaccess</code> v korenu preusmeri zahteve v <code>public/</code>). Dokler tega ne uredite, sta lahko <code>storage/</code> (baza) in <code>config.php</code> dostopna od zunaj.');
+    try {
+      const r = await fetch('/install/rewrite-check', { headers: { Accept: 'application/json' } });
+      if (!r.ok || !(await r.json()).ok) throw 0;
+    } catch (e) {
+      msgs.push('<b>Prijazni URL-ji ne delujejo (mod_rewrite).</b> Aplikacija uporablja naslove, kot je <code>/admin/domains</code>. Na Apache omogočite <code>mod_rewrite</code> in <code>AllowOverride All</code>; na Nginx dodajte <code>try_files $uri /index.php?$query_string;</code>. Brez tega namestitev ne bo uspela.');
+    }
+    if (msgs.length) { box.innerHTML = msgs.join('<br><br>'); box.style.display = 'block'; }
+  });
+</script>
 <div class="card overflow-hidden" x-data="installer()">
   <!-- koraki -->
   <ol class="grid grid-cols-4 border-b border-slate-100 text-xs font-medium dark:border-white/5">
@@ -120,7 +135,7 @@ function installer() {
     },
     async install() {
       this.busy = true; this.error = null;
-      const r = await api('/install', { method: 'POST', body: JSON.stringify(this.f) });
+      const r = await api('/install/run', { method: 'POST', body: JSON.stringify(this.f) });
       if (r.ok) location.href = r.redirect; else { this.busy = false; this.error = r.error; }
     },
   };

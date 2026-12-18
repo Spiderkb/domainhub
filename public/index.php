@@ -26,6 +26,8 @@ if (!APP_INSTALLED) {
     $r->get('/install', [App\Controllers\InstallController::class, 'show']);
     $r->post('/install/check-db', [App\Controllers\InstallController::class, 'checkDb']);
     $r->post('/install', [App\Controllers\InstallController::class, 'install']);
+    $r->post('/install/run', [App\Controllers\InstallController::class, 'install']);
+    $r->get('/install/rewrite-check', fn() => ['ok' => true]);
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     if (!str_starts_with($path, '/install')) redirect('/install');
     $r->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);

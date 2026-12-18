@@ -48,6 +48,8 @@ Nov registrar dodate tako, da ustvarite razred v `src/Registrars/Drivers/`, ki r
    - po želji naloži demo podatke.
 4. Po namestitvi se čarovnik samodejno onemogoči (dokler obstaja `config.php`).
 
+`/install` je naslov (pot) v aplikaciji, ne ločena mapa za nalaganje. Čarovnik sam preveri, ali delujejo prijazni URL-ji (mod_rewrite) in ali se nalagajo datoteke vmesnika, ter opozori, če document root ni pravilno nastavljen.
+
 ### Iz ukazne vrstice
 
 ```bash
