@@ -1,0 +1,5 @@
+config.php
+storage/*
+!storage/.gitkeep
+!storage/.htaccess
+.DS_Store

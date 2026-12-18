@@ -1,0 +1,9 @@
+# Za gostovanja, kjer document root ne more kazati na public/:
+# vse zahteve preusmeri v public/, config.php in storage/ ostaneta nedostopna.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<FilesMatch "^(config\.php|config\.example\.php|composer\.(json|lock))$">
+  Require all denied
+</FilesMatch>
