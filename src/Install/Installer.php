@@ -22,8 +22,8 @@ final class Installer
             ['label' => 'Razširitev PDO', 'ok' => $ext('pdo'), 'detail' => 'baza podatkov', 'required' => true],
             ['label' => 'PDO SQLite ali PDO MySQL', 'ok' => $ext('pdo_sqlite') || $ext('pdo_mysql'), 'detail' => implode(', ', array_filter([$ext('pdo_sqlite') ? 'sqlite' : null, $ext('pdo_mysql') ? 'mysql' : null])) ?: 'ni na voljo', 'required' => true],
             ['label' => 'Razširitev cURL', 'ok' => $ext('curl'), 'detail' => 'klici API-jev registrarjev', 'required' => true],
-            ['label' => 'Razširitev sodium', 'ok' => $ext('sodium'), 'detail' => 'šifriranje API ključev', 'required' => true],
-            ['label' => 'Razširitev OpenSSL', 'ok' => $ext('openssl'), 'detail' => 'HTTPS in SMTP TLS', 'required' => true],
+            ['label' => 'Razširitev OpenSSL', 'ok' => $ext('openssl'), 'detail' => 'HTTPS, SMTP TLS in šifriranje (AES-256-GCM)', 'required' => true],
+            ['label' => 'Razširitev sodium', 'ok' => $ext('sodium'), 'detail' => 'neobvezno – brez nje se uporabi OpenSSL', 'required' => false],
             ['label' => 'Razširitev mbstring', 'ok' => $ext('mbstring'), 'detail' => 'UTF-8 besedila', 'required' => true],
             ['label' => 'Razširitev SimpleXML', 'ok' => $ext('simplexml'), 'detail' => 'XML API-ji (OpenSRS, Namecheap, eNom)', 'required' => true],
             ['label' => 'Razširitev intl', 'ok' => $ext('intl'), 'detail' => 'mednarodne domene (IDN) – priporočeno', 'required' => false],
@@ -104,7 +104,7 @@ final class Installer
         if (!DB::value("SELECT COUNT(*) FROM users WHERE role = 'admin'")) {
             DB::insert('users', [
                 'role' => 'admin', 'first_name' => $admin['first_name'] ?: 'Glavni', 'last_name' => $admin['last_name'] ?: 'Administrator',
-                'email' => mb_strtolower($admin['email']), 'password' => password_hash($admin['password'], PASSWORD_ARGON2ID), 'country' => 'SI', 'created_at' => $now,
+                'email' => mb_strtolower($admin['email']), 'password' => hash_password($admin['password']), 'country' => 'SI', 'created_at' => $now,
             ]);
             $created = true;
         }
@@ -129,7 +129,7 @@ final class Installer
             DB::insert('tlds', ['tld' => $tld, 'registrar_id' => $demoId, 'register_price' => $r, 'renew_price' => $rn, 'transfer_price' => $t, 'enabled' => 1, 'featured' => $f]);
         }
         if (DB::value('SELECT id FROM users WHERE email = ?', ['klient@example.com'])) return;
-        $uid = DB::insert('users', ['role' => 'client', 'first_name' => 'Ana', 'last_name' => 'Novak', 'email' => 'klient@example.com', 'password' => password_hash('klient123', PASSWORD_ARGON2ID), 'company' => 'Novak d.o.o.', 'phone' => '+386.41123456', 'address' => 'Slovenska cesta 1', 'city' => 'Ljubljana', 'zip' => '1000', 'country' => 'SI', 'balance' => 150, 'created_at' => $now]);
+        $uid = DB::insert('users', ['role' => 'client', 'first_name' => 'Ana', 'last_name' => 'Novak', 'email' => 'klient@example.com', 'password' => hash_password('klient123'), 'company' => 'Novak d.o.o.', 'phone' => '+386.41123456', 'address' => 'Slovenska cesta 1', 'city' => 'Ljubljana', 'zip' => '1000', 'country' => 'SI', 'balance' => 150, 'created_at' => $now]);
         DB::insert('transactions', ['user_id' => $uid, 'type' => 'credit', 'amount' => 150, 'balance_after' => 150, 'description' => 'Začetno dobroimetje', 'created_at' => $now]);
         $driver = new \App\Registrars\Drivers\Demo();
         $contact = DB::one('SELECT * FROM users WHERE id = ?', [$uid]);

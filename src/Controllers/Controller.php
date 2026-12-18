@@ -45,7 +45,7 @@ abstract class Controller
         if ($pass !== '' || $requirePassword) {
             if (strlen($pass) < 8) $this->fail('Geslo mora imeti vsaj 8 znakov.');
             if (isset($_POST['password_confirmation']) && $pass !== $_POST['password_confirmation']) $this->fail('Gesli se ne ujemata.');
-            $d['password'] = password_hash($pass, PASSWORD_ARGON2ID);
+            $d['password'] = hash_password($pass);
         }
         return $d;
     }

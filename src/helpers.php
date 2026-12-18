@@ -116,3 +116,8 @@ function registrar_logo(string $name, string $color, string $size = 'h-10 w-10 t
     $initials = mb_strtoupper(mb_substr(preg_replace('/[^A-Za-z]/', '', $name), 0, 2));
     return '<span class="inline-flex shrink-0 items-center justify-center rounded-xl font-bold text-white shadow-sm ' . e($size) . '" style="background:' . e($color) . '">' . e($initials) . '</span>';
 }
+
+/** Algoritem za gesla: Argon2id, če ga PHP podpira, sicer bcrypt. */
+function password_algo(): string|int|null { return defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT; }
+
+function hash_password(string $password): string { return password_hash($password, password_algo()); }

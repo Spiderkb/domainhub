@@ -10,8 +10,8 @@ final class Auth
     {
         $user = DB::one('SELECT * FROM users WHERE email = ? AND status = ?', [mb_strtolower($email), 'active']);
         if (!$user || !password_verify($password, $user['password'])) return false;
-        if (password_needs_rehash($user['password'], PASSWORD_ARGON2ID)) {
-            DB::update('users', ['password' => password_hash($password, PASSWORD_ARGON2ID)], 'id = ?', [$user['id']]);
+        if (password_needs_rehash($user['password'], password_algo())) {
+            DB::update('users', ['password' => hash_password($password)], 'id = ?', [$user['id']]);
         }
         Session::regenerate();
         Session::put('uid', (int)$user['id']);

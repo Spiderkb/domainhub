@@ -2,7 +2,7 @@
 
 Admin in klientska nadzorna plošča za upravljanje domen prek API-jev vodilnih svetovnih registrarjev.
 
-**Tehnologije:** PHP 8.2+ (strict types, enumi, readonly, match), PDO (SQLite ali MySQL/MariaDB), libsodium za šifriranje API ključev, Argon2id za gesla, Tailwind CSS v4, Alpine.js 3, pisava Inter. Brez Composer odvisnosti – vse knjižnice za vmesnik so vključene lokalno v `public/assets/vendor`, zato aplikacija ne potrebuje CDN-jev.
+**Tehnologije:** PHP 8.2+ (strict types, enumi, readonly, match), PDO (SQLite ali MySQL/MariaDB), šifriranje API ključev (OpenSSL AES-256-GCM ali libsodium), Argon2id gesla (bcrypt, kjer Argon2 ni na voljo), Tailwind CSS v4, Alpine.js 3, pisava Inter. Brez Composer odvisnosti – vse knjižnice za vmesnik so vključene lokalno v `public/assets/vendor`, zato aplikacija ne potrebuje CDN-jev.
 
 ## Podprti registrarji
 
@@ -33,7 +33,7 @@ Nov registrar dodate tako, da ustvarite razred v `src/Registrars/Drivers/`, ki r
 
 **E-pošta in opozorila:** vgrajen SMTP odjemalec (STARTTLS/SSL, AUTH LOGIN), PHP `mail()` ali način »dnevnik« za razvoj. Opozorila pred potekom domen ob nastavljivih pragovih (privzeto 30, 14, 7 in 1 dan), za vsak prag največ eno sporočilo. Testno sporočilo in ročni zagon opozoril iz nastavitev, seznam poslanih obvestil.
 
-**Varnost:** CSRF zaščita na vseh POST zahtevah, Argon2id gesla, regeneracija seje ob prijavi, omejitev poskusov prijave, šifrirane API poverilnice (XSalsa20-Poly1305), pripravljeni stavki PDO, preverjanje lastništva domen, varnostne HTTP glave, beleženje vseh dejanj.
+**Varnost:** CSRF zaščita na vseh POST zahtevah, Argon2id gesla, regeneracija seje ob prijavi, omejitev poskusov prijave, šifrirane API poverilnice (AES-256-GCM ali XSalsa20-Poly1305), pripravljeni stavki PDO, preverjanje lastništva domen, varnostne HTTP glave, beleženje vseh dejanj.
 
 ## Namestitev
 

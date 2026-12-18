@@ -1,5 +1,5 @@
 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-  <p class="max-w-2xl text-sm text-slate-500 dark:text-slate-400">Povežite enega ali več registrarjev prek njihovih API-jev. Poverilnice so šifrirane (libsodium). Vsaki končnici lahko v ceniku dodelite svojega registrarja, ostale uporabijo privzetega.</p>
+  <p class="max-w-2xl text-sm text-slate-500 dark:text-slate-400">Povežite enega ali več registrarjev prek njihovih API-jev. Poverilnice so šifrirane (<?= e(App\Core\Crypto::backend()) ?>). Vsaki končnici lahko v ceniku dodelite svojega registrarja, ostale uporabijo privzetega.</p>
 </div>
 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
   <?php foreach ($registrars as $r): $m = $r['meta']; ?>
